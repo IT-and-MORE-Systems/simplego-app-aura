@@ -1,0 +1,10 @@
+if("$ENV{SIMPLEGO_AURA_TARGET}" STREQUAL "esp32c6")
+    idf_component_register(SRCS "endpoint_main.c" PRIV_REQUIRES cp_endpoint)
+    foreach(entry esp_hosted_init eh_cp_init eh_cp_feat_bt_init eh_cp_feat_wifi_init
+                  eh_cp_feat_peer_data_init eh_cp_feat_rpc_ext_v2_init)
+        target_link_options(${COMPONENT_LIB} INTERFACE "-Wl,--undefined=${entry}")
+    endforeach()
+else()
+    idf_component_register(SRCS "main.c" PRIV_REQUIRES application)
+endif()
+target_compile_options(${COMPONENT_LIB} PRIVATE -fstack-usage -Wall -Wextra -Werror)

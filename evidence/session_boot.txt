@@ -1,0 +1,5 @@
+PASS mode=0 state=2 heap_add_calls=1 second_decision=denied offset_geometry=checked
+PASS mode=1 state=1 heap_add_calls=0 second_decision=denied offset_geometry=checked
+PASS mode=2 state=3 heap_add_calls=0 second_decision=denied offset_geometry=checked
+PASS mode=3 state=3 heap_add_calls=0 second_decision=denied offset_geometry=checked
+PASS mode=4 state=3 heap_add_calls=1 second_decision=denied offset_geometry=checked

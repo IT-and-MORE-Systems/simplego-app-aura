@@ -1,0 +1,73 @@
+{
+  "schema": "simplego.aura.integration.v1",
+  "id": "simplego.aura",
+  "name": "SimpleGo Aura",
+  "license": "AGPL-3.0-only",
+  "sdk": "ESP-IDF 6.1.1",
+  "transport": "ESP-Hosted MCU 3.1.0 SDIO RPC V2",
+  "route": "0x41555331",
+  "autostart": false,
+  "requires_explicit_consent": true,
+  "synthetic_only": true,
+  "physical_reception": false,
+  "raw_iq_export": false,
+  "network_access": false,
+  "persistent_c6_secret": false,
+  "production_ready": false,
+  "payload": {
+    "format": "AUR1",
+    "bytes": 292,
+    "frames_per_sweep": 6,
+    "columns": 535,
+    "markers": 17
+  },
+  "p4": {
+    "component": "application",
+    "header": "modules/application/aura_live.h",
+    "start": "aura_live_start_secure",
+    "step": "aura_live_tick",
+    "cancel": "aura_live_cancel",
+    "stop": "aura_live_stop"
+  },
+  "c6": {
+    "component": "cp_endpoint",
+    "header": "modules/cp_endpoint/aura_lease.h",
+    "install": "aura_cp_install",
+    "start": "aura_lease_start",
+    "supervise": "aura_lease_run",
+    "tick": "aura_lease_tick",
+    "lifecycle_executor": "aura_lease_service",
+    "cancel": "aura_lease_cancel",
+    "join_internal": "aura_cp_reap",
+    "owner_period_ms": 5,
+    "worker_timeout_us": 100000,
+    "recovery_timeout_us": 2000000,
+    "policies": [
+      "NORMAL",
+      "TOR_STRICT",
+      "DEACTIVATED"
+    ],
+    "bank": {
+      "base": "0x40840000",
+      "end_exclusive": "0x40860000",
+      "bytes": 131072,
+      "padding": 0
+    },
+    "dsp_bytes": 10756,
+    "task_block_size_function": "aura_cp_task_bytes",
+    "retained_ble": "required_if_initialized",
+    "admission_failure": "BLOCKED_MEMORY",
+    "boot_decision": "aura_boot_decide"
+  },
+  "security": "SESSION_CONTRACT.md",
+  "qualification": "EMISSION_PLAN.md",
+  "integration": "PHONE_INTEGRATION.md",
+  "repository": "simplego-app-aura",
+  "boot": "BOOT_CONTRACT.md",
+  "session_probe": {
+    "production": false,
+    "authentication": "P4-only",
+    "test_route": "0x41545031",
+    "tls": "1.3"
+  }
+}

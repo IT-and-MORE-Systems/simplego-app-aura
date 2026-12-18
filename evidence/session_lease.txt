@@ -1,0 +1,11 @@
+PASS real CP registry: startup, full table, collision denial, ownership and coexistence
+PASS BLOCKED_MEMORY retained BLE, overflow, task, owner, wrong region, partial overlap, fragments, NULL, DSP
+PASS watchdog revoked registration while Hosted lifecycle executor was suspended
+PASS authenticated six-tile sweep, stale/expired generation, lost P4, stalled worker, late fence, rollback, queue loss, interrupted trigger
+PASS reversible ENABLED/INITED, preserve IDLE, Deactivated, TOR_STRICT, stricter mid-session policy
+PASS independent restoration denial, inhibited after deadline, releases=22 wifi=58 ble=58
+PASS P4 deadline clock=fixture max_successful_exchange_us=93
+PASS real CP registry: startup, full table, collision denial, ownership and coexistence
+PASS failed callback removal retained the grant through successful retry
+PASS lost exclusive proof: simulated bank retained untouched, tasks retired, reopen inhibited
+PASS P4 deadline clock=fixture max_successful_exchange_us=110

@@ -1,0 +1,13 @@
+/build*/
+/sdkconfig
+/sdkconfig.old
+/managed_components/
+__pycache__/
+*.pyc
+*.su
+*.elf
+*.obj
+*.bin
+*.pem
+*.key
+*.zip

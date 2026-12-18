@@ -1,0 +1,15 @@
+mac_esp32p4
+simplego_aura.bin 443120 1c33f1521b4cce8a039364c295a6600ca09d2ea508c5d1085dedab418a937f5c
+simplego_aura.elf 10615848 2ae16e84d67e2bca31b9a7fc50fe5c6e263af0d645e1db112e0bb3ef6bb8c67c
+PASS authenticated P4 Hosted consumer, no legacy raw path
+mac_esp32c6
+simplego_aura.bin 1313856 a730aa30c558bb25a94f97310c7ec103427f2cb7b5fcd84e6be7bfd09525a043
+simplego_aura.elf 14015748 a6969c31612f48a16ded4c3ef25887f69c29b058a0ab05aaeb8f2463faa19c3f
+{'binary': 1313856, 'DIRAM': 166469, 'IRAM_data': 8, 'BSS': 26176} static end 0x40828a50 distance to bank 95664
+DWARF {'StaticTask_t': 96, 'task_block_t': 10864}
+C6 grants idle=0 active= 152692 draining= 10864 reaped=0
+permanent endpoint objects {'cp': 328}
+lease objects {'permit': 4, 'cancellable': 4, 'lease': 216, 'job': 4}
+PASS independent watchdog without direct radio or SDIO calls
+GCC frames {'ingress': 16, 'control_loop': 96, 'sender_loop': 64, 'aura_cp_state': 0, 'aura_cp_task_bytes': 0, 'aura_cp_metrics': 16, 'aura_cp_install': 32, 'aura_cp_begin': 32, 'aura_cp_trip': 0, 'aura_cp_cancel': 16, 'aura_cp_reap': 32, 'aura_lease_tick.part.0': 160, 'aura_lease_budget': 32, 'aura_lease_permits': 0, 'aura_lease_service': 16, 'aura_lease_start': 80, 'aura_lease_cancel': 0, 'aura_lease_tick': 32, 'aura_lease_run': 16, 'aura_c6_result': 336, 'spectrum_tile': 160, 'aus_respond': 416}
+PASS static clearance and link audit. Runtime ownership still requires the broker.

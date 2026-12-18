@@ -1,0 +1,19 @@
+PASS ordered short reads, duplicate suppression, stale generation, gap, truncation, exhaustion
+PASS C6 and P4 entropy policy before, suspended, after, conflicting and lost leases
+psa-ready shared=1900 c6=0 p4=0 peak_shared=1900 peak_c6=0 peak_p4=0 peak_pair=1900
+host sizeof(session)=1592 pipe=508 allocations=48
+identities shared=2236 c6=1232 p4=392 peak_shared=2854 peak_c6=1850 peak_p4=1010 peak_pair=4478
+configured shared=2236 c6=25682 p4=24850 peak_shared=2236 peak_c6=25682 peak_p4=24850 peak_pair=52768
+handshake shared=2236 c6=27898 p4=25394 peak_shared=2236 peak_c6=32715 peak_p4=30686 peak_pair=60548
+instrumented Windows handshake depth c6=5873 p4=5921
+MAC-only 324-byte response transient_heap=680 depth_c6=2257 depth_p4=2305
+PASS TLS1.3 P4 identity, matching fresh PSA HMAC, frames=24 drops=0 duplicates=0
+retired shared=2236 c6=1232 p4=392 peak_shared=2236 peak_c6=1944 peak_p4=1072 peak_pair=4604
+PASS TLS1.3 P4 identity, matching fresh PSA HMAC, frames=28 drops=4 duplicates=8
+PASS denied trial=2 errors=-1/-1
+PASS denied trial=3 errors=-9984/0
+PASS denied trial=4 errors=-3/0
+PASS denied trial=5 errors=-1/-1
+PASS denied trial=6 errors=-29056/0
+shutdown shared=0 c6=0 p4=0 peak_shared=2236 peak_c6=32715 peak_p4=30686 peak_pair=60548
+PASS entropy gate before/during/after handshake, init denial, identity, binding, timeout, corruption, cleanup

@@ -1,0 +1,18 @@
+{
+  "run": "", "scenario": "", "profile": "", "policy": "", "condition": "",
+  "board_alias": "", "silicon": "", "calibration_state": "", "operator": "",
+  "reference_plane": "", "analyzer": "", "utc": "", "reviewer": "",
+  "span_low_mhz": null, "span_high_mhz": null, "gaps": null, "overload": null,
+  "timing_uncertainty_us": null, "fast_resolution_us": null,
+  "event_count": null, "unresolved": null, "policy_violation": null,
+  "controls_before_after": null, "ownership_verified": null, "outcome_verified": null,
+  "detectors": {
+    "pulse_1MHz": {"floor_dbm":null,"uncertainty_db":null,"min_trials_per_point":null,"misses":null},
+    "line_100kHz": {"floor_dbm":null,"uncertainty_db":null,"min_trials_per_point":null,"misses":null},
+    "wideband": {"floor_dbm":null,"uncertainty_db":null,"min_trials_per_point":null,"misses":null}
+  },
+  "sha256": {
+    "image":"","elf":"","map":"","sdkconfig":"","calibration":"","environment":"",
+    "baseline":"","controls":"","traces":"","events":"","fixture":""
+  }
+}
