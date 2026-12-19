@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Offline preflight by default. Only an expressly approved RAM-only session may open COM16."""
+"""Offline preflight by default. Only an expressly approved RAM-only session may open the lab port."""
 import argparse
 import cmath
 import functools
@@ -238,7 +238,7 @@ def run_approved(data,image):
     FixedROM=fixed_rom()
     require(PORT_SET and sha256(data).hexdigest()==PIN,"unexpected port or image")
     token=secrets.token_bytes(8)
-    out=ROOT/"results"/("com16-ram-"+token.hex()+".json")
+    out=ROOT/"results"/("lab-ram-"+token.hex()+".json")
     out.parent.mkdir(exist_ok=True)
     record=dict(port=PORT,image=PIN,session=token.hex(),rows=[],passed=False,chip={},stage="open")
     try:
@@ -267,10 +267,10 @@ def run_approved(data,image):
 
 if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
-    cli.add_argument("--approved-com16-ram-only",action="store_true")
+    cli.add_argument("--approved-lab-ram-only",action="store_true")
     args=cli.parse_args()
     binary,parsed=preflight()
-    if args.approved_com16_ram_only:
+    if args.approved_lab_ram_only:
         run_approved(binary,parsed)
     else:
         print("Offline only. No port opened.")

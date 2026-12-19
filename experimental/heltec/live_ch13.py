@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""COM16 only. No loader, reset command, recording of serial input or replay."""
+"""Configured lab port only. No loader, reset command, recording of serial input or replay."""
 import argparse
 import json
 import math
@@ -130,7 +130,7 @@ def collect_frames(view, port):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--approved-com16-ch13", action="store_true", required=True)
+    parser.add_argument("--approved-lab-ch13", action="store_true", required=True)
     parser.parse_args()
     view = View()
     try:

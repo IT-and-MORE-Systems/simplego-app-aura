@@ -35,7 +35,7 @@ def preflight():
 
 
 def layout(original, image):
-    # Exact COM16 resident profile. The v5.5.2 loader supports newer IDF apps.
+    # Exact lab-board resident profile. The v5.5.2 loader supports newer IDF apps.
     # Lab build output includes an unused bootloader; never install it.
     from esptool.bin_image import LoadFirmwareImage
     boot = original[4096:32768]
@@ -77,7 +77,7 @@ def recovery():
             write(stub,APP,original[APP:end])
         require(read_all(stub)==original,"Recovery verification failed")
         with DONE.open("x") as f:
-            f.write("Original flash restored. All 8388608 bytes equal to decrypted COM16 backup.\n")
+            f.write("Original flash restored. All 8388608 bytes equal to decrypted lab-board backup.\n")
         print(DONE.read_text(),flush=True)
 
 

@@ -1,4 +1,4 @@
-"""Bounded COM16 startup protocol. No port open or retry here."""
+"""Bounded lab startup protocol. No port open or retry here."""
 import time
 import re
 

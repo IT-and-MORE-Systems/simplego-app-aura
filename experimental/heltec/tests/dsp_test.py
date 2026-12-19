@@ -13,7 +13,7 @@ import zlib
 here=Path(__file__).resolve().parent
 main=here.parent/"main"
 sys.path.insert(0,str(here.parent))
-import run_com16 as run
+import run_lab as run
 from port_setting import PORT, PORT_SET
 
 nonce=b"01234567"

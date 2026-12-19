@@ -10,13 +10,13 @@ from pathlib import Path
 
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root))
-import run_band_com16 as band
+import run_band_lab as band
 
 
 def verify(session):
     check=band.require
     check(re.fullmatch("[0-9a-f]{16}",session),"invalid session")
-    base=root/"results"/("com16-band-"+session)
+    base=root/"results"/("lab-band-"+session)
     record=json.loads(base.with_suffix(".json").read_text())
     check(record["session"]==session and record["passed"] and record["stage"]=="complete"
           and record["port"]==band.PORT and record["image"]==band.PIN,"session mismatch")

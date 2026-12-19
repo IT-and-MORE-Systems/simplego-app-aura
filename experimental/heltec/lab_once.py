@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""COM16 single-run controller. A spent grant permits recovery only."""
+"""Lab-board single-run controller. A spent grant permits recovery only."""
 from lab_backup import PATH
 from ch13_lab import ROOT, dpapi, require, View, measure, assess
 from cryptography.hazmat.primitives import serialization as ser, hashes

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""COM16 laboratory helpers. The original locked application remains ineligible."""
+"""Lab-board laboratory helpers. The original locked application remains ineligible."""
 import ctypes as c
 from contextlib import contextmanager
 from hashlib import sha256

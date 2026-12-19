@@ -16,7 +16,7 @@ import zlib
 here=Path(__file__).resolve().parent
 main=here.parent/"main"
 sys.path.insert(0,str(here.parent))
-import run_band_com16 as run
+import run_band_lab as run
 from port_setting import PORT, PORT_SET
 
 nonce=b"01234567"
@@ -153,7 +153,7 @@ with patch("esptool.reset.ClassicReset") as reset, patch.object(run.ram,"fixed_r
         with patch.object(run.secrets,"token_bytes",return_value=b"abcdefgh"), \
                 patch.object(run.ram,"fixed_rom",side_effect=AssertionError("device access")):
             rejected(lambda:run.approved(binary,image,exe))
-            with path.with_name("com16-band-ffffffffffffffff.aub2").open("xb"):
+            with path.with_name("lab-band-ffffffffffffffff.aub2").open("xb"):
                 rejected(lambda:run.approved(binary,image,exe))
         print("PASS repeat and incomplete-session guard before device access")
         assert path.with_suffix(".aub2").read_bytes()==data

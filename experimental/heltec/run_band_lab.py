@@ -14,8 +14,8 @@ import subprocess
 import threading
 import time
 
-import run_com16 as ram
-from run_com16 import ROOT, require, check_crc, PORT, PORT_SET
+import run_lab as ram
+from run_lab import ROOT, require, check_crc, PORT, PORT_SET
 from band_reference import CENTERS, Verify, prepare, reference
 
 BUILD=ROOT/"build-band-ram"
@@ -219,7 +219,7 @@ def upload(rom,data,image,record):
 def replay(session,exe):
     """Revalidate a completed local archive without any serial or loader API."""
     require(len(session)==16 and all(c in "0123456789abcdef" for c in session),"session ID")
-    base=ROOT/"results"/("com16-band-"+session)
+    base=ROOT/"results"/("lab-band-"+session)
     record=json.loads(base.with_suffix(".json").read_text())
     require(record["session"]==session and record["passed"] and record["image"]==PIN and
             record["stage"]=="complete" and len(record["rows"])==N,"incomplete archive")
@@ -240,10 +240,10 @@ def replay(session,exe):
 def require_unused_session():
     # This qualification is a single run. Do not retry an uncertain upload,
     # a partial run, or a completed run, even if the host died before JSON.
-    for path in (ROOT/"results").glob("com16-band-*.aub2"):
+    for path in (ROOT/"results").glob("lab-band-*.aub2"):
         require(path.stat().st_size==0 and path.with_suffix(".json").is_file(),
                 "existing stream or unfinished run, review offline")
-    for path in (ROOT/"results").glob("com16-band-*.json"):
+    for path in (ROOT/"results").glob("lab-band-*.json"):
         previous=json.loads(path.read_text())
         require(previous.get("stage") in ("P4 host","open","auto boot","verify")
                 and previous.get("rows")==[] and previous.get("passed") is False,
@@ -254,7 +254,7 @@ def approved(data,image,exe):
     require(ram.PORT_SET and sha256(data).hexdigest()==PIN,"port or image")
     require_unused_session()
     token=secrets.token_bytes(8)
-    base=ROOT/"results"/("com16-band-"+token.hex())
+    base=ROOT/"results"/("lab-band-"+token.hex())
     record=dict(port=ram.PORT,image=PIN,session=token.hex(),rows=[],passed=False,chip={},
                 stage="P4 host",host_sha256=sha256(exe.read_bytes()).hexdigest())
     try:
@@ -286,15 +286,15 @@ def approved(data,image,exe):
 if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
     mode=cli.add_mutually_exclusive_group()
-    mode.add_argument("--approved-com16-band-ram-only",action="store_true")
+    mode.add_argument("--approved-lab-band-ram-only",action="store_true")
     mode.add_argument("--replay",metavar="SESSION_ID")
     args=cli.parse_args()
     binary,parsed=preflight()
-    if args.approved_com16_band_ram_only:
+    if args.approved_lab_band_ram_only:
         require_unused_session()
-    host=build_host("p4_band_host.exe" if args.approved_com16_band_ram_only else "p4_band_offline.exe")
+    host=build_host("p4_band_host.exe" if args.approved_lab_band_ram_only else "p4_band_offline.exe")
     prepare()
-    if args.approved_com16_band_ram_only:
+    if args.approved_lab_band_ram_only:
         approved(binary,parsed,host)
     elif args.replay is not None:
         replay(args.replay,host)

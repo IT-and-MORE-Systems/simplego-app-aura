@@ -9,9 +9,9 @@ import sys
 
 project=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(project))
-import run_com16 as runner
+import run_lab as runner
 
-session=project/"results"/"com16-ram-ab6a7fd4e1a31e0c.json"
+session=project/"results"/"lab-ram-ab6a7fd4e1a31e0c.json"
 record=json.loads(session.read_text())
 assert record["port"]==runner.PORT and record["passed"] and record["stage"]=="complete"
 assert record["image"]==runner.PIN==hashlib.sha256((project/"build-dsp/aura_dsp.bin").read_bytes()).hexdigest()

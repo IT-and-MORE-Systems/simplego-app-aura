@@ -4,7 +4,7 @@ from collections import deque
 from functools import lru_cache
 import cmath
 import math
-from run_com16 import require
+from run_lab import require
 
 CENTERS=(2409500000,2422000000,2437000000,2452000000,2462000000,2474500000)
 LOS=(2412,2422,2437,2452,2462,2472)
