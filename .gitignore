@@ -11,3 +11,19 @@ __pycache__/
 *.pem
 *.key
 *.zip
+# Local settings and keys (never commit)
+sdkconfig
+sdkconfig.old
+sdkconfig.local
+*.local
+.env*
+*.p12
+*.pfx
+*.der
+*.dpapi
+# Editor and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
