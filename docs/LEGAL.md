@@ -20,7 +20,7 @@ AGPL-3.0-only (see `service.json`). The experimental Heltec sources carry their 
 |---|---|---|---|---|
 | ESP-Hosted MCU 3.1.0 | Apache-2.0 (project licence; the file-level SPDX identifier is authoritative) | yes (Apache-2.0 is compatible with GPLv3 and AGPLv3) | dependencies/esp_hosted, bundled; CI key material, test certificates and network settings removed | https://github.com/espressif/esp-hosted-mcu |
 | ESP-Hosted: shared protocol headers | GPL-2.0-only OR Apache-2.0 | yes, used under Apache-2.0 | dependencies/esp_hosted/common | same |
-| ESP-Hosted: Linux kernel module sources | GPL-2.0-only | GPL-2.0-only alone is not compatible with AGPL-3.0 in a combined work. These files are separate, unmodified, not built and not linked into any Aura target | dependencies/esp_hosted/host/linux | same |
+| ESP-Hosted: Linux kernel module sources (`host/linux`) | GPL-2.0-only | **removed from this repository on 2026-12-19** (not used by any Aura target, not combinable with AGPL-3.0). Other `GPL-2.0-only` mentions that remain are licence texts, documentation and example files for Linux hosts, not built here | removed | same |
 | ESP-Hosted examples and tests | CC0-1.0, Unlicense OR CC0-1.0 | yes | dependencies/esp_hosted/examples, tests | same |
 | ESP-IDF 6.1.1 (FreeRTOS, mbedTLS, TF-PSA-Crypto) | Apache-2.0 and others per file | yes | external prerequisite, not bundled | https://github.com/espressif/esp-idf |
 | ESPARGOS esp-sdr | GPL-3.0 | consulted for receiver behaviour only; no code bundled | none | https://github.com/ESPARGOS/esp-sdr |
@@ -29,6 +29,6 @@ AGPL-3.0-only (see `service.json`). The experimental Heltec sources carry their 
 
 ## Notes for redistribution
 
-- The `dependencies/esp_hosted/host/linux` kernel module sources are GPL-2.0-only. They are separate files and are never linked with Aura code. If you redistribute Aura firmware, do not combine them with Aura code. They are not needed by any Aura target and may be removed in a later commit.
+- The `dependencies/esp_hosted/host/linux` kernel module sources (GPL-2.0-only) were removed in a commit after the first publication. They remain in the earlier Git history of this repository; they were never linked into Aura code. The vendor `CHECKSUMS.json` still lists them and therefore no longer matches the tree.
 - Preserve the vendor licence collection in `dependencies/esp_hosted/LICENSES` and the file-specific notices.
 - Review the Phone distribution model before combining firmware. See [NOTICES.md](../NOTICES.md).
