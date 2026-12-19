@@ -1,3 +1,5 @@
+> See the [current Phone handoff](PHONE_HANDOFF.md) for updated pre-suspension entropy, TLS challenge, mandatory trust gate, lifecycle and memory requirements. These supersede earlier session measurements and assumptions below.
+
 # P4-rooted session contract
 
 This document supersedes the earlier mutual TLS proposal for the stated constraints. See [measurements](SESSION_RESULTS.md), [boot](BOOT_CONTRACT.md) and [radio lease](PHONE_INTEGRATION.md). The [TLS adapter](modules/secure/aura_tls.c) is a link and native execution experiment. The MAC profile remains independently selectable for comparison. No TLS error selects that profile.

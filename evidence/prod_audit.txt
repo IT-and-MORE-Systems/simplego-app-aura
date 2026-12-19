@@ -1,0 +1,23 @@
+mac_esp32c6 simplego_aura.bin 1313856 a730aa30c558bb25a94f97310c7ec103427f2cb7b5fcd84e6be7bfd09525a043
+mac_esp32c6 simplego_aura.elf 14015748 a6969c31612f48a16ded4c3ef25887f69c29b058a0ab05aaeb8f2463faa19c3f
+{'app': 1313856, 'diram': 166469, 'iram_data': 8, 'bss': 26176}
+PASS one exact common boot exclusion 0x40840000 0x40860000 in IDF table. No ELF overlap
+tls_esp32c6 simplego_aura.bin 1390960 d21e50912155e544018b67b13d7d3307bf689efd52c315fa480c29e1020031a1
+tls_esp32c6 simplego_aura.elf 15052912 d5f700c2c42afb2a47e688c2eafe56e1b0f600a258e00da94853cba34dc9d0b9
+{'app': 1390960, 'diram': 166549, 'iram_data': 8, 'bss': 26256}
+PASS one exact common boot exclusion 0x40840000 0x40860000 in IDF table. No ELF overlap
+C6/P4 ABI {'aura_pipe_t': 508, 'mbedtls_ssl_context': 268, 'mbedtls_ssl_config': 152, 'at_session': 1152, 'aura_rng': 416, 'aura_grant': 72}
+Adapter frames {'aura_rng_free': (32, 'static'), 'aura_rng_seed': (16, 'static'), 'aura_rng_reseed': (16, 'static'), 'aura_rng_nonce': (16, 'static'), 'aura_session_retire': (32, 'static'), 'aura_session_bound': (0, 'static'), 'aura_session_commit': (80, 'static'), 'aura_tls_close': (16, 'static'), 'aura_tls_open': (464, 'static'), 'aura_tls_step': (32, 'static'), 'aura_tls_export': (96, 'static')}
+Largest linked crypto frames [('mbedtls_rsa_rsassa_pss_verify_ext', (1152, 'static')), ('mbedtls_ssl_decrypt_buf', (1040, 'static')), ('mbedtls_ssl_tls13_hkdf_expand_label', (928, 'static')), ('block_cipher_df', (848, 'static')), ('mbedtls_ssl_tls13_evolve_secret', (736, 'static')), ('mbedtls_ssl_encrypt_buf', (640, 'static'))]
+esp32c6 increment {'app': 77104, 'diram': 80, 'iram_data': 0, 'bss': 80}
+mac_esp32p4 simplego_aura.bin 443120 1c33f1521b4cce8a039364c295a6600ca09d2ea508c5d1085dedab418a937f5c
+mac_esp32p4 simplego_aura.elf 10615848 2ae16e84d67e2bca31b9a7fc50fe5c6e263af0d645e1db112e0bb3ef6bb8c67c
+{'app': 443120, 'diram': 70010, 'iram_data': 0, 'bss': 9488}
+tls_esp32p4 simplego_aura.bin 551152 21d70767afc46b52313a35b989e03d4c554767b6113fefd675170498e353d9e4
+tls_esp32p4 simplego_aura.elf 12089152 860de20e5dc1813cc19e354401df85eb6290fe637b93595dcc82b250dc326679
+{'app': 551152, 'diram': 70162, 'iram_data': 0, 'bss': 9632}
+C6/P4 ABI {'aura_pipe_t': 508, 'mbedtls_ssl_context': 268, 'mbedtls_ssl_config': 152, 'at_session': 1152, 'aura_rng': 416, 'aura_grant': 72, 'aura_app': 140}
+Adapter frames {'aura_rng_free': (32, 'static'), 'aura_rng_seed': (16, 'static'), 'aura_rng_reseed': (16, 'static'), 'aura_rng_nonce': (32, 'static'), 'aura_session_retire': (32, 'static'), 'aura_session_bound': (0, 'static'), 'aura_session_commit': (80, 'static'), 'aura_tls_close': (16, 'static'), 'aura_tls_open': (464, 'static'), 'aura_tls_step': (32, 'static'), 'aura_tls_export': (96, 'static'), 'aura_app_install': (0, 'static'), 'aura_app_startup': (32, 'static'), 'aura_app_scan': (32, 'static'), 'aura_app_stop': (32, 'static'), 'aura_app_tick': (48, 'static')}
+Largest linked crypto frames [('mbedtls_rsa_rsassa_pss_verify_ext', (1152, 'static')), ('block_cipher_df', (848, 'static')), ('mbedtls_ssl_tls13_hkdf_expand_label', (656, 'static')), ('mbedtls_ssl_decrypt_buf', (608, 'static')), ('ssl_handle_id_based_session_resumption', (496, 'static')), ('aura_live_process_step', (496, 'static'))]
+esp32p4 increment {'app': 108032, 'diram': 152, 'iram_data': 0, 'bss': 144}
+PASS isolated comparison. No runtime RF or heap claim inferred.

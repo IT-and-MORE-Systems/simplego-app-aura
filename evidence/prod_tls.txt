@@ -1,0 +1,24 @@
+PASS ordered short reads, duplicate suppression, stale generation, gap, truncation, exhaustion
+PASS C6 and P4 entropy policy before, suspended, after, conflicting and lost leases
+PASS injected PSA initialization and insufficient-entropy errors
+psa-ready shared=1900 c6=0 p4=0 peak_shared=1900 peak_c6=0 peak_p4=0 peak_pair=1900
+PASS CTR_DRBG startup, automatic reseed, denial, lease expiry, zeroization, host bytes=456
+host sizeof(session)=1688 pipe=508 allocations=55
+identities shared=2235 c6=1232 p4=392 peak_shared=2853 peak_c6=1850 peak_p4=1010 peak_pair=4477
+configured shared=2235 c6=25682 p4=24850 peak_shared=2235 peak_c6=25682 peak_p4=24850 peak_pair=52767
+handshake shared=2235 c6=27898 p4=25394 peak_shared=2235 peak_c6=32747 peak_p4=30686 peak_pair=60547
+instrumented Windows handshake depth c6=5873 p4=5985
+keys-only shared=2235 c6=1264 p4=424 peak_shared=2235 peak_c6=32747 peak_p4=30686 peak_pair=60547
+MAC-only 324-byte response transient_heap=680 depth_c6=2257 depth_p4=2305
+PASS TLS1.3 P4 identity, matching fresh PSA HMAC, frames=24 drops=0 duplicates=0
+retired shared=2235 c6=1232 p4=392 peak_shared=2235 peak_c6=1944 peak_p4=1072 peak_pair=4603
+PASS TLS1.3 P4 identity, matching fresh PSA HMAC, frames=28 drops=4 duplicates=8
+PASS denied trial=2 errors=-1/-1
+PASS denied trial=3 errors=-9984/0
+PASS denied trial=4 errors=-3/0
+PASS denied trial=5 errors=-1/-1
+PASS denied trial=6 errors=-29056/0
+PASS rejected missing or denied C6 evidence
+PASS rejected missing or denied C6 evidence
+shutdown shared=0 c6=0 p4=0 peak_shared=2235 peak_c6=32747 peak_p4=30686 peak_pair=60547
+PASS entropy gate before/during/after handshake, init denial, identity, binding, timeout, corruption, cleanup

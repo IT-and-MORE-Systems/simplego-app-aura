@@ -23,11 +23,12 @@
   },
   "p4": {
     "component": "application",
-    "header": "modules/application/aura_live.h",
-    "start": "aura_live_start_secure",
-    "step": "aura_live_tick",
-    "cancel": "aura_live_cancel",
-    "stop": "aura_live_stop"
+    "header": "modules/application/aura_app.h",
+    "start": "aura_app_startup",
+    "step": "aura_app_tick",
+    "stop": "aura_app_stop",
+    "install": "aura_app_install",
+    "scan": "aura_app_scan"
   },
   "c6": {
     "component": "cp_endpoint",
@@ -68,6 +69,8 @@
     "production": false,
     "authentication": "P4-only",
     "test_route": "0x41545031",
-    "tls": "1.3"
+    "tls": "1.3",
+    "required_evidence": "Independent, ticket- and exporter-bound C6 authentication",
+    "gate": "aura_session_commit"
   }
 }

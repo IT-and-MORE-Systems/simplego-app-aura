@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Windows Mbed TLS experiment, no network APIs. All credentials are temporary.
-#include "aura_tls.h"
+#include "aura_session.h"
 #include "eh_cp_feat_peer_data.h"
 #include "mbedtls/platform_util.h"
 #include "mbedtls/error.h"
@@ -132,6 +132,47 @@ static void pipe_faults(void)
     assert(aura_pipe_send(&a,data,3)<0 && a.failed);
     puts("PASS ordered short reads, duplicate suppression, stale generation, gap, truncation, exhaustion");
 }
+static bool proof_ok,fail_init,fail_entropy;
+psa_status_t __real_psa_crypto_init(void);
+psa_status_t __wrap_psa_crypto_init(void)
+{ return fail_init ? PSA_ERROR_HARDWARE_FAILURE : __real_psa_crypto_init(); }
+psa_status_t __real_psa_generate_random(uint8_t *,size_t);
+psa_status_t __wrap_psa_generate_random(uint8_t *out,size_t len)
+{ return fail_entropy ? PSA_ERROR_INSUFFICIENT_ENTROPY : __real_psa_generate_random(out,len); }
+
+static uint8_t expected[32];
+static bool current(void *u,const aus_ticket_t *t,bool cp)
+{ (void)u;(void)t;(void)cp;return proof_ok; }
+static bool verify(void *u,const aus_ticket_t *t,const uint8_t ch[32],bool cp)
+{
+    (void)u;assert(t->generation);
+    if(!proof_ok) return false;
+    if(!cp) memcpy(expected,ch,32);
+    return !memcmp(ch,expected,32);
+}
+static void rng_tests(at_options *o)
+{
+    aura_rng r={0};
+    uint8_t n[32],zero[32]={0};
+    assert(aura_rng_seed(&r,o));
+    fail_entropy=true;
+    assert(!aura_rng_reseed(&r) && !r.initialized);
+    assert(!aura_rng_seed(&r,o));
+    fail_entropy=false;
+    assert(aura_rng_seed(&r,o));
+    for(int j=0;j<17;j++) assert(aura_rng_nonce(&r,n));
+    assert(r.requests==1);
+    supply=false;
+    assert(!aura_rng_reseed(&r) && !r.initialized);
+    assert(!aura_rng_seed(&r,o));
+    supply=true;
+    assert(aura_rng_seed(&r,o));
+    ticks=o->deadline;
+    assert(!aura_rng_nonce(&r,n) && !memcmp(n,zero,32));
+    ticks=1;
+    for(size_t j=0;j<sizeof r;j++) assert(!((uint8_t*)&r)[j]);
+    printf("PASS CTR_DRBG startup, automatic reseed, denial, lease expiry, zeroization, host bytes=%zu\n",sizeof r);
+}
 int main(void)
 {
     uintptr_t sp;
@@ -171,7 +212,15 @@ int main(void)
     assert(!aura_tls_open(&c,&client) && init_calls==1);
     aura_tls_close(&c);init_ok=true;
     assert(psa_crypto_init()==PSA_SUCCESS);
-    measure("psa-ready");
+    fail_init=true;
+    assert(!aura_tls_open(&c,&client));
+    aura_tls_close(&c);
+    fail_init=false;fail_entropy=true;
+    assert(!aura_tls_open(&c,&client));
+    aura_tls_close(&c);
+    fail_entropy=false;
+    puts("PASS injected PSA initialization and insufficient-entropy errors");
+    measure("psa-ready");rng_tests(&client);
     who=C6;
     size_t n=read_der();assert(!mbedtls_x509_crt_parse_der(&root,der,n));
     who=P4;
@@ -186,7 +235,7 @@ int main(void)
     assert(allocs);
     measure("identities");
     unsigned char previous[32]={0};
-    for (unsigned trial=0;trial<8;++trial) {
+    for (unsigned trial=0;trial<10;++trial) {
         ticks=1;sent=drops=duplicates=0;
         client.generation=server.generation=trial+1;
         client.certificate=trial==3 ? &other : &root;
@@ -212,17 +261,30 @@ int main(void)
             printf("instrumented Windows handshake depth c6=%zu p4=%zu\n",depth[C6],depth[P4]);
             assert(depth[C6] && depth[P4]);
         }
-        if (trial==0 || trial==1 || trial==7) {
+        if (trial==0 || trial==1 || trial>=7) {
             if (c.state!=AT_READY || s.state!=AT_READY)
                 fprintf(stderr,"trial=%u states=%d/%d errors=%d/%d\n",trial,c.state,s.state,c.error,s.error);
             assert(c.state==AT_READY && s.state==AT_READY);
-            if (trial==7) {
+            aura_trust trust={NULL,verify,current,clock_us};
+            aura_grant gx={0},gy={0};aus_keys_t kx={0},ky={0};
+            aus_ticket_t ticket={.id={1},.generation=server.generation};
+            proof_ok=trial<8;
+            if(trial>=8) {
+                if(trial==9) trust.verify_c6=NULL;
+                assert(!aura_session_commit(&s,&ticket,&trust,20000,&gy,&ky));
+                assert(!gy.held && !ky.acquire && s.state==AT_EMPTY);
+                puts("PASS rejected missing or denied C6 evidence");
+            } else if (trial==7) {
                 supply=false;mbedtls_svc_key_id_t id;
                 assert(!aura_tls_export(&c,&id));
             } else {
                 mbedtls_svc_key_id_t x,y;
-                who=C6;assert(aura_tls_export(&c,&x) && !aura_tls_export(&c,&x));
-                who=P4;assert(aura_tls_export(&s,&y));
+                who=P4;assert(aura_session_commit(&s,&ticket,&trust,20000,&gy,&ky));
+                who=C6;assert(aura_session_commit(&c,&ticket,&trust,20000,&gx,&kx));
+                assert(aura_session_bound(&kx) && s.state==AT_EMPTY && c.state==AT_EMPTY);
+                assert(kx.acquire(&gx,&ticket,true,&x) && ky.acquire(&gy,&ticket,false,&y));
+                assert(!kx.acquire(&gx,&ticket,true,&x) && !aura_session_retire(&gx));
+                if(!trial) measure("keys-only");
                 unsigned char tag[32];size_t len;
                 psa_algorithm_t alg=PSA_ALG_HMAC(PSA_ALG_SHA_256);
                 aura_tls_close(&s);aura_tls_close(&c);
@@ -236,7 +298,9 @@ int main(void)
                 if (!trial) printf("MAC-only 324-byte response transient_heap=%zu depth_c6=%zu depth_p4=%zu\n",
                                   total_peak-base,depth[C6],depth[P4]);
                 assert(memcmp(previous,tag,32));memcpy(previous,tag,32);
-                assert(!psa_destroy_key(x) && !psa_destroy_key(y));
+                ticks=20000;
+                assert(!kx.authorized(&gx,&ticket,true));
+                assert(kx.release(&gx,x) && ky.release(&gy,y));
                 if (trial) assert(drops && duplicates);
                 printf("PASS TLS1.3 P4 identity, matching fresh PSA HMAC, frames=%u drops=%u duplicates=%u\n",sent,drops,duplicates);
             }

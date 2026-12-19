@@ -1,3 +1,5 @@
+> See the [current Phone handoff](PHONE_HANDOFF.md) for updated pre-suspension entropy, TLS challenge, mandatory trust gate, lifecycle and memory requirements. These supersede earlier session measurements and assumptions below.
+
 # Session feasibility results
 
 Evidence includes the [ELF comparison](evidence/session_audit.txt), [native handshake and memory ledger](evidence/tls_test.txt), [boot checks](evidence/session_boot.txt), [lease and reap checks](evidence/session_lease.txt), [MAC audit](evidence/session_mac_audit.txt), [synthetic guards](evidence/session_gates.txt) and [SDK source checks](evidence/session_qualification.txt).

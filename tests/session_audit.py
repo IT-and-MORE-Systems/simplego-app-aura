@@ -60,12 +60,18 @@ def inspect(folder,target,tls):
             assert all((a,b)==(lo,hi) or clear(a,b-a) for a,b in entries)
             print("PASS one exact common boot exclusion",hex(lo),hex(hi),"in IDF table. No ELF overlap")
         if tls:
+            required={"aura_session_commit","aura_session_retire","aura_session_bound",
+                      "aura_rng_seed","aura_rng_nonce","aura_rng_free",
+                      "mbedtls_ctr_drbg_seed","mbedtls_ctr_drbg_reseed","mbedtls_ctr_drbg_random"}
+            if target=="esp32p4":
+                required.update("aura_app_install aura_app_startup aura_app_tick aura_app_scan aura_app_stop".split())
+            assert required<=symbols.keys(),required-symbols.keys()
             types={}
             for cu in e.get_dwarf_info().iter_CUs():
-                if not cu.get_top_DIE().attributes["DW_AT_name"].value.endswith(b"aura_tls.c"):continue
+                if not cu.get_top_DIE().attributes["DW_AT_name"].value.endswith((b"aura_tls.c",b"aura_session.c",b"aura_app.c")):continue
                 for d in cu.iter_DIEs():
                     name=d.attributes.get("DW_AT_name")
-                    if not name or name.value not in (b"at_session",b"aura_pipe_t",
+                    if not name or name.value not in (b"at_session",b"aura_pipe_t",b"aura_rng",b"aura_grant",b"aura_app",
                          b"mbedtls_ssl_context",b"mbedtls_ssl_config"):continue
                     if d.tag=="DW_TAG_typedef":d=d.get_DIE_from_attribute("DW_AT_type")
                     if "DW_AT_byte_size" in d.attributes:
@@ -74,12 +80,12 @@ def inspect(folder,target,tls):
             print("C6/P4 ABI",types)
             frames={}
             for su in (folder/"esp-idf").rglob("*.su"):
-                if not {"mbedtls","secure"} & set(su.parts):continue
+                if not {"mbedtls","secure","application"} & set(su.parts):continue
                 for line in su.read_text().splitlines():
                     label,n,kind=line.split("\t")
                     name=label.split(":")[-1]
                     if name in symbols:frames[name]=(int(n),kind)
-            print("Adapter frames",{k:v for k,v in frames.items() if k.startswith("aura_tls")})
+            print("Adapter frames",{k:v for k,v in frames.items() if k.startswith(("aura_tls","aura_rng","aura_app","aura_session"))})
             print("Largest linked crypto frames",sorted(frames.items(),key=lambda x:-x[1][0])[:6])
             assert "aura_tls_step" in frames
     return cfg,metrics

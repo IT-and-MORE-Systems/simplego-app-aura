@@ -5,6 +5,8 @@
 #include <stdbool.h>
 #ifdef ESP_PLATFORM
 #include "sdkconfig.h"
+#endif
+#if defined(ESP_PLATFORM) || defined(AURA_NATIVE_PSA)
 #include "psa/crypto.h"
 typedef mbedtls_svc_key_id_t aus_key_t;
 #else

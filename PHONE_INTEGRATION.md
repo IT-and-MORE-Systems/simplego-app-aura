@@ -1,3 +1,5 @@
+> See the [current Phone handoff](PHONE_HANDOFF.md) for updated pre-suspension entropy, TLS challenge, mandatory trust gate, lifecycle and memory requirements. These supersede earlier session measurements and assumptions below.
+
 # Phone integration contract
 
 ## Integration entry

@@ -22,6 +22,7 @@ for target in ("p4","c6"):
     if target=="c6":
         header+=(root/"modules/cp_endpoint/aura_boot.h").read_text(encoding="utf-8")
         header+=(root/"modules/cp_endpoint/aura_cp_endpoint.h").read_text(encoding="utf-8")
+    if target=="p4":header+=(root/"modules/application/aura_app.h").read_text(encoding="utf-8")
     for value in part.values():
         if isinstance(value,str) and value.startswith("aura_"):
             assert value+"(" in header,value

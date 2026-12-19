@@ -29,7 +29,7 @@ typedef struct {
     mbedtls_ssl_config config;
     at_options ops;
     aura_pipe_t pipe;
-    uint8_t received[32];
+    uint8_t received[64],hello[64];
     size_t cursor;
     uint64_t last;
     at_state state;

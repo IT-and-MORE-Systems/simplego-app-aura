@@ -29,9 +29,9 @@ run("gcc","-O2","-std=c11","-D__USE_MINGW_ANSI_STDIO=1","-Wall","-Wextra","-Werr
     "-I",sdk/"include","-I",sdk/"tf-psa-crypto/include",
     "-I",sdk/"tf-psa-crypto/drivers/builtin/include","-I",secure,
     *buffers.split(),"-I",root/"tests/cp_sdk","-I",root/"tests/sdk","-I",vendor/"include",
-    vendor/"src/eh_cp_feat_peer_data.c",native/"probe.c",secure/"aura_tls.c",secure/"aura_pipe.c",
+    vendor/"src/eh_cp_feat_peer_data.c",native/"probe.c",secure/"aura_tls.c",secure/"aura_pipe.c",secure/"aura_session.c","-DAURA_NATIVE_PSA",
     "-L",build/"library","-lmbedtls","-lmbedx509","-ltfpsacrypto",
-    "-Wl,--wrap=calloc,--wrap=free","-lbcrypt","-ladvapi32","-lws2_32","-o",exe,cwd=build)
+    "-Wl,--wrap=calloc,--wrap=free,--wrap=psa_crypto_init,--wrap=psa_generate_random","-lbcrypt","-ladvapi32","-lws2_32","-o",exe,cwd=build)
 def name(label):
     return x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME,label)])
 ca=ec.generate_private_key(ec.SECP256R1())

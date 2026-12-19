@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "aura_secure.h"
+#ifdef AURA_TLS_PROBE
+#include "aura_session.h"
+#endif
 #include <string.h>
 #if !defined(ESP_PLATFORM) || defined(CONFIG_IDF_TARGET_ESP32C6)
 #include "aura_c6.h"
@@ -38,6 +41,9 @@ bool aus_close(aus_session_t *s)
 }
 bool aus_open(aus_session_t *s,const aus_ticket_t *ticket,const aus_keys_t *keys,bool producer)
 {
+#ifdef AURA_TLS_PROBE
+    if(!aura_session_bound(keys)) return false;
+#endif
     static const uint8_t zero[16]={0};
     if (!s || s->open || !ticket || !ticket->generation || !memcmp(ticket->id,zero,16) ||
         !keys || !keys->acquire || !keys->authorized || !keys->release ||

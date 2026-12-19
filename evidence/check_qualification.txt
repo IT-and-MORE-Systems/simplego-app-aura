@@ -1,0 +1,9 @@
+PASS service descriptor, lifecycle entry points, synthetic-only constraints
+bt.c 902d39cbe340db2621da3654b513b349c690fa1126d66cc8722b68f731559fc8
+eh_cp_feat_bt_core.c 1a5118cf4e4996329d8b22d7d5e948820d2dca63996fad984cf6bd0244034323
+PASS C6 controller status transitions, PHY call, release behavior, VHCI source anchors
+../ready-build/tls_esp32c6 MBEDTLS_SSL_PROTO_TLS1_3 enabled
+../ready-build/tls_esp32c6 MBEDTLS_SSL_KEYING_MATERIAL_EXPORT enabled
+../ready-build/tls_esp32p4 MBEDTLS_SSL_PROTO_TLS1_3 enabled
+../ready-build/tls_esp32p4 MBEDTLS_SSL_KEYING_MATERIAL_EXPORT enabled
+PASS blank template, boundary case and 19 negative checks in memory. No RF evidence created.

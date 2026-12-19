@@ -1,4 +1,4 @@
-# SimpleGo Aura • simplego.aura
+# SimpleGo Aura â€¢ simplego.aura
 
 **Synthetic integration kit for ESP32-C6 and ESP32-P4.** Use this directory as a unit. The link examples start no services and perform no capture. The combined CP image includes transmit-capable vendor services. No physical reception is qualified. Do not deploy the example images.
 
@@ -24,6 +24,10 @@ include("${CMAKE_CURRENT_LIST_DIR}/simplego_aura/aura.cmake")
 
 Use `REQUIRES cp_endpoint` on C6 or `REQUIRES application` on P4. Use the public compiler definitions exported by the components. Do not add all subdirectories indiscriminately or link historical Aura components. Keep the existing host, SDK and radio owner. Only the test harness uses [main](main). [config](config) contains example defaults for isolated builds. Compare the required settings with the Phone configuration before integration.
 
+## Current release candidate
+
+Start with the [Phone handoff](PHONE_HANDOFF.md). Use the TLS profile with a qualified source and independent identity evidence. Keep the MAC build isolated for comparison. The new tests use the in-tree modules and no devices.
+
 ## Reproducing the isolated builds
 
 Use Windows x64, ESP-IDF 6.1.1 at D:\SimpleGo\esp-idf\v6.1.1, the existing D:\SimpleGo\espressif environment, native MinGW-w64 GCC, CMake and Ninja. [build.ps1](build.ps1) sets only process-local environment values. Select the corresponding paths for an equivalent installation. Use a short checkout path and external empty output directories. Both images are link harnesses. Never deploy them.
@@ -45,7 +49,8 @@ foreach ($target in 'esp32c6','esp32p4') {
 & $py -B tests/qualification.py $env:IDF_PATH "$probe/tls_esp32c6" "$probe/tls_esp32p4"
 & $py -B tests/boot.py
 & $py -B tests/tls_test.py ../native_tls
-& $py -B tests/run.py lease barriers
+& $py -B tests/run.py app lease barriers 0 wall cycles
+& $py -B tests/day.py
 & $py -B tests/verify_files.py
 ```
 

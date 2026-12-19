@@ -14,7 +14,7 @@ sources=[here/"secure_rate.c",cp/"src/eh_cp_feat_peer_data.c",
          *(m/n for n in """aura_c6/module.c aura_c6/model.c dsp/spectrum.c rx/aura_rx.c
             tuning/aura_tuning.c bank/aura_bank.c secure/aura_secure.c secure/aura_source.c
             hosted/aura_hosted_transport.c owner/aura_route.c cp_endpoint/aura_cp_endpoint.c cp_endpoint/aura_lease.c
-            application/aura_live.c application/aura_sealed.c simplego_spectrum/src/aura_block.c
+            application/aura_app.c application/aura_live.c application/aura_sealed.c simplego_spectrum/src/aura_block.c
             simplego_spectrum/src/aura_hints.c simplego_spectrum/src/simplego_spectrum.c""".split())]
 with tempfile.TemporaryDirectory(dir=here) as tmp:
     exe=Path(tmp)/"test.exe"
@@ -24,5 +24,5 @@ with tempfile.TemporaryDirectory(dir=here) as tmp:
         "-DAURA_C6_SYNTHETIC_ONLY=1",*["-I"+str(d) for d in includes],
         *sources,"-lbcrypt","-lpsapi","-lm","-o",exe],cwd=tmp,check=True,timeout=240)
     for suite in (sys.argv[1:] or ("lease","barriers","0")):
-        assert suite in {"0","cycles","barriers","wall","lease"}
+        assert suite in {"0","cycles","barriers","wall","lease","app"}
         subprocess.run([exe,suite],cwd=tmp,check=True,timeout=120)

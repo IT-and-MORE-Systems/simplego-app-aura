@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-#include "aura_tls.h"
+#include "aura_session.h"
 #include "mbedtls/platform_util.h"
 #include <string.h>
 #if !defined(MBEDTLS_SSL_PROTO_TLS1_3) || !defined(MBEDTLS_SSL_KEYING_MATERIAL_EXPORT)
@@ -19,8 +19,10 @@ bool aura_entropy_ok(bool p4,at_entropy e)
 static bool permitted(at_session *s)
 {
     uint64_t now=s->ops.clock_us(s->ops.user);
+    at_entropy evidence=s->ops.entropy_pinned(s->ops.user);
     if (now<s->last || now>=s->ops.deadline || s->pipe.failed ||
-        !aura_entropy_ok(s->ops.p4_server,s->ops.entropy_pinned(s->ops.user))) return false;
+        !aura_entropy_ok(s->ops.p4_server,evidence) ||
+        evidence.phase!=AT_BEFORE) return false;
     s->last=now;
     return true;
 }
@@ -55,6 +57,11 @@ bool aura_tls_open(at_session *s,const at_options *o)
     mbedtls_ssl_config_init(&s->config);
     if (!permitted(s) || !o->initialize(o->user) || !permitted(s) ||
         psa_crypto_init()!=PSA_SUCCESS || !permitted(s)) return false;
+    aura_rng rng={0};
+    memcpy(s->hello,o->binding,32);
+    bool seeded=aura_rng_seed(&rng,o) && aura_rng_nonce(&rng,s->hello+32);
+    aura_rng_free(&rng);
+    if(!seeded) return false;
     mbedtls_ssl_config *c=&s->config;
     int role=o->p4_server ? MBEDTLS_SSL_IS_SERVER : MBEDTLS_SSL_IS_CLIENT;
     if (mbedtls_ssl_config_defaults(c,role,MBEDTLS_SSL_TRANSPORT_STREAM,MBEDTLS_SSL_PRESET_DEFAULT))
@@ -98,14 +105,14 @@ at_state aura_tls_step(at_session *s)
         }
     } else if (s->state==AT_WRITE || s->state==AT_READ) {
         bool sending=s->state==AT_WRITE;
-        rc=sending ? mbedtls_ssl_write(&s->ssl,s->ops.binding+s->cursor,32-s->cursor) :
-                     mbedtls_ssl_read(&s->ssl,s->received+s->cursor,32-s->cursor);
+        rc=sending ? mbedtls_ssl_write(&s->ssl,s->hello+s->cursor,64-s->cursor) :
+                     mbedtls_ssl_read(&s->ssl,s->received+s->cursor,64-s->cursor);
         if (rc>0) {
             s->cursor+=(size_t)rc;
-            if (s->cursor==32) {
+            if (s->cursor==64) {
                 s->cursor=0;
                 if (sending) return s->state=AT_READ;
-                if (memcmp(s->received,s->ops.binding,32)) return fail(s,-3);
+                if (memcmp(s->received,s->ops.binding,32) || !memcmp(s->received+32,s->hello+32,32)) return fail(s,-3);
                 return s->state=AT_READY;
             }
             return s->state;

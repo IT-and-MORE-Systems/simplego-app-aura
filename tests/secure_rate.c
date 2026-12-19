@@ -207,6 +207,19 @@ static bool end(void *u,uint32_t g,bool ok)
     wifi_seen=restore_fault!=1;ble_seen=restore_fault!=2;owner_seen=stopped && restore_fault!=3;
     return owner_seen;
 }
+#include "aura_app.h"
+static aura_app app;
+static bool app_mode,contained=true,off_requested;
+static unsigned wipes,detaches;
+static bool guarded(void *u) { (void)u;return contained; }
+static bool off(void *u) { (void)u;off_requested=true;return true; }
+static bool wipe_data(void *u)
+{
+    (void)u;assert(off_requested && !started && !loans && !task_live);
+    ++wipes;return true;
+}
+static bool detach_service(void *u)
+{ (void)u;assert(wipes && !started);++detaches;return true; }
 static int start_secure(void)
 {
     assert(!live && !started);
@@ -223,6 +236,14 @@ static int start_secure(void)
         .wifi_restored=wifi,.ble_restored=ble,.frame_ready=publish,.stream=&stream};
     const aura_live_config_t c={gen,SGSA_BAND_LO,SGSA_BAND_HI,4096,0,1,1,1,50};
     alloc_count=0;consent=1;
+    if(app_mode) {
+        if(!app.ops.policy) {
+            aura_app_ops ops={h,guarded,off,wipe_data,detach_service};
+            assert(aura_app_install(&app,&ops));
+        }
+        assert(aura_app_startup(&app));
+        return aura_app_scan(&app,&c,now);
+    }
     return aura_live_start_secure(&live,&h,&c,now);
 }
 static void drained(void)
@@ -402,6 +423,35 @@ static void profile(unsigned rate)
     printf("PASS grants internal=%zu external=%zu C6=%zu hosted=%zu stream=%zu source=%zu outstanding=0 restored=both\n",
            peak_bytes[1],peak_bytes[0],c6_peak,sizeof hosted,sizeof stream,sizeof(aus_source_t));
 }
+static void app_tests(void)
+{
+    now=1;managed_lease=app_mode=true;
+    assert(!start_secure());
+    for(unsigned j=0;j<6;++j) assert(!aura_app_tick(&app,now+=10000));
+    aura_live_token_t t;
+    const aura_live_frame_t *v;
+    assert(aura_live_frame_acquire_latest(app.live,&v,&t));
+    assert(aura_app_stop(&app,APP_SLEEP)==SGSA_BUSY && app.state==APP_DRAIN);
+    assert(!task_live && !c6_live && !held_owner);
+    assert(aura_live_frame_release(app.live,t));
+    assert(!aura_app_tick(&app,now) && app.state==APP_STANDBY);drained();
+    assert(!start_secure());
+    assert(!aura_app_tick(&app,now+=10000));
+    contained=false;
+    assert(aura_app_tick(&app,now+=10000)==SGSA_NO_CONSENT);
+    assert(!aura_app_startup(&app) && !held_owner);drained();
+    contained=true;
+    assert(!start_secure());
+    assert(!aura_app_stop(&app,APP_SHUTDOWN) && app.state==APP_OFF);
+    assert(!start_secure());
+    assert(!aura_app_stop(&app,APP_DEACTIVATE) && app.state==APP_DISABLED);
+    assert(!aura_app_startup(&app) && off_requested);
+    assert(!aura_app_stop(&app,APP_WIPE) && wipes==1);
+    assert(!aura_app_stop(&app,APP_REMOVE) && detaches==1);
+    assert(!aura_app_startup(&app) && app.state==APP_REMOVED);
+    drained();
+    puts("PASS app install, sweep, UI loan, standby, containment loss, shutdown, deactivate, wipe and removal");
+}
 int main(int argc,char **argv)
 {
     assert(argc==2);
@@ -420,7 +470,8 @@ int main(int argc,char **argv)
     cp_setup();
 #endif
     int rate=atoi(argv[1]);
-    if (!strcmp(argv[1],"lease")) lease_tests();
+    if (!strcmp(argv[1],"app")) app_tests();
+    else if (!strcmp(argv[1],"lease")) lease_tests();
     else if (!strcmp(argv[1],"cycles")) cycles();
     else if (!strcmp(argv[1],"barriers")) barriers();
     else if (rate) profile((unsigned)rate);else faults();
