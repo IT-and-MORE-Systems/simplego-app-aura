@@ -1,63 +1,86 @@
-# SimpleGo Aura â€¢ simplego.aura
+<p align="center"><img src=".github/assets/simplego_app_aura_banner.png" alt="SimpleGo Aura" width="100%"></p>
 
-**Synthetic integration kit for ESP32-C6 and ESP32-P4.** Use this directory as a unit. The link examples start no services and perform no capture. The combined CP image includes transmit-capable vendor services. No physical reception is qualified. Do not deploy the example images.
+<h1 align="center">SimpleGo Aura</h1>
 
-* [Service descriptor](service.json) for the local simplego-app-aura repository
-* [C6 radio lease and independent watchdog](modules/cp_endpoint/aura_lease.h)
-* [Session feasibility results](SESSION_RESULTS.md), [boot contract](BOOT_CONTRACT.md), [security contract](SESSION_CONTRACT.md) and [emission qualification protocol](EMISSION_PLAN.md)
-* [Phone lifecycle, broker contract and shutdown](PHONE_INTEGRATION.md)
-* [Prior radio lease measurements](VERIFICATION.md)
-* [Dependencies and licences](NOTICES.md)
-* [C6 API](modules/cp_endpoint/aura_cp_endpoint.h) and [P4 API](modules/application/aura_live.h)
-* [Runnable host fixture](tests/idle.inc) and [ELF audit](tests/audit.py)
+<p align="center">
+  <strong>A receive-only spectrum analyzer App for SimpleGo Phone.</strong><br>
+  ESP32-C6 radio part and ESP32-P4 App layer.
+</p>
 
-## Add to an existing project
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-blue.svg" alt="License"></a>
+  <img src="https://img.shields.io/badge/version-0.1.0--alpha-orange.svg" alt="Version">
+  <img src="https://img.shields.io/badge/platform-ESP32--P4%20%7C%20ESP32--C6-lightgrey.svg" alt="Platform">
+  <a href="https://simplego.dev"><img src="https://img.shields.io/badge/web-simplego.dev-blue.svg" alt="Website"></a>
+</p>
 
-Use ESP-IDF 6.1.1 and the bundled, unchanged ESP-Hosted MCU 3.1.0 or a single identical dependency already present in the Phone. Declare the actual IDF target before [aura.cmake](aura.cmake) runs. Include it once before IDF project discovery. The following example assumes that this directory is installed as `simplego_aura` under the project root.
+---
 
-```cmake
-# Before include($ENV{IDF_PATH}/tools/cmake/project.cmake)
-# Set this only if the matching vendor dependency is already discoverable.
-set(AURA_USE_PHONE_HOSTED ON)
-include("${CMAKE_CURRENT_LIST_DIR}/simplego_aura/aura.cmake")
-```
+## What it is
 
-Use `REQUIRES cp_endpoint` on C6 or `REQUIRES application` on P4. Use the public compiler definitions exported by the components. Do not add all subdirectories indiscriminately or link historical Aura components. Keep the existing host, SDK and radio owner. Only the test harness uses [main](main). [config](config) contains example defaults for isolated builds. Compare the required settings with the Phone configuration before integration.
+SimpleGo Aura is an App for the SimpleGo Phone (ESP32-P4). The C6 coprocessor takes a radio lease and produces spectrum sweeps, and the P4 shows them. The design is receive-only, needs explicit consent to start, opens no network connection and exports no raw IQ.
 
-## Current release candidate
+"Aura" is a working name pending a trademark check (see [docs/TRADEMARK.md](docs/TRADEMARK.md)).
 
-Start with the [Phone handoff](PHONE_HANDOFF.md). Use the TLS profile with a qualified source and independent identity evidence. Keep the MAC build isolated for comparison. The new tests use the in-tree modules and no devices.
+## State, in plain words
 
-## Reproducing the isolated builds
+Alpha. The App layer and the receive diagnosis exist and run as a synthetic integration kit: link examples, host fixtures, an ELF audit and session tests. **Physical reception is still open.** Aura has not yet been shown to receive real signals on the device.
 
-Use Windows x64, ESP-IDF 6.1.1 at D:\SimpleGo\esp-idf\v6.1.1, the existing D:\SimpleGo\espressif environment, native MinGW-w64 GCC, CMake and Ninja. [build.ps1](build.ps1) sets only process-local environment values. Select the corresponding paths for an equivalent installation. Use a short checkout path and external empty output directories. Both images are link harnesses. Never deploy them.
+**Not done yet:**
 
-```powershell
-$env:IDF_PATH='D:\SimpleGo\esp-idf\v6.1.1'
-$py='D:\SimpleGo\espressif\python_env\idf6.1_py3.13_env\Scripts\python.exe'
-$baseline=Join-Path (Split-Path $PWD.Path) 'session-builds'
-$probe=Join-Path (Split-Path $PWD.Path) 'clean-session'
-foreach ($target in 'esp32c6','esp32p4') {
-    pwsh -NoProfile -File ./build.ps1 -Target $target -Profile mac -OutputRoot $baseline
-    if ($LASTEXITCODE) {throw 'MAC build failed'}
-    pwsh -NoProfile -File ./build.ps1 -Target $target -Profile tls -OutputRoot $probe
-    if ($LASTEXITCODE) {throw 'TLS build failed'}
-}
-& $py -B tests/session_audit.py $baseline $probe
-& $py -B tests/audit.py "$baseline/mac_esp32c6" "$baseline/mac_esp32p4"
-& $py -B tests/gates.py "$probe/tls_esp32c6"
-& $py -B tests/qualification.py $env:IDF_PATH "$probe/tls_esp32c6" "$probe/tls_esp32p4"
-& $py -B tests/boot.py
-& $py -B tests/tls_test.py ../native_tls
-& $py -B tests/run.py app lease barriers 0 wall cycles
-& $py -B tests/day.py
-& $py -B tests/verify_files.py
-```
+- Physical reception on the C6 (the main open point).
+- Emission qualification. The combined C6 image includes transmit-capable vendor services. The plan is prepared in [EMISSION_PLAN.md](EMISSION_PLAN.md); no RF measurement or qualification has been done.
+- Production readiness: `service.json` states `production_ready: false` and `synthetic_only: true`.
+- It has not been security-audited.
 
-Check each exit code. The native TLS test requires cryptography and the native test compiler on PATH. It builds the existing SDK library sources out of tree, using two host-only forwarding headers, linker allocation wrappers and function instrumentation. It uses no sockets or devices. The security probe is separate from the production-facing authenticated magnitude endpoint. Its compile-time selector is set by the build script. Do not select either profile as a runtime fallback for the other.
+## Supported devices
 
-The previous deterministic protocol, endurance and Windows deadline test selectors remain available in tests/run.py. The release manifest covers every distributed file except itself. Git metadata is excluded. It provides an inventory, not a signature.
+| Role | Device |
+|---|---|
+| App host | SimpleGo Phone (ESP32-P4) |
+| Radio coprocessor | ESP32-C6 over ESP-Hosted MCU 3.1.0 (SDIO) |
+| Lab receiver experiments | Heltec board, see [experimental/heltec](experimental/heltec) (not part of the Phone App) |
 
-## Hardware experiments
+## Build
 
-[Standalone Heltec receiver and Channel 13 diagnostics](experimental/heltec/README.md) are excluded from the Phone application. Physical reception remains unresolved.
+Use ESP-IDF 6.1.1. See [docs/INTEGRATION.md](docs/INTEGRATION.md) for how to add Aura to a project and how to reproduce the isolated builds. The scripts contain the author's Windows tool paths; change them for your machine.
+
+## Documentation
+
+| Document | Content |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Parts, P4 and C6 roles, trust boundaries |
+| [docs/INTEGRATION.md](docs/INTEGRATION.md) | Integration and build instructions |
+| [PHONE_INTEGRATION.md](PHONE_INTEGRATION.md) | Phone lifecycle, broker contract, shutdown |
+| [BOOT_CONTRACT.md](BOOT_CONTRACT.md), [SESSION_CONTRACT.md](SESSION_CONTRACT.md) | Boot and session contracts |
+| [EMISSION_PLAN.md](EMISSION_PLAN.md) | Emission qualification protocol (prepared only) |
+| [docs/LEGAL.md](docs/LEGAL.md) | Legal documents and third-party licences |
+| [docs/DISCLAIMER.md](docs/DISCLAIMER.md) | Disclaimer (EN/DE) |
+| [docs/TRADEMARK.md](docs/TRADEMARK.md) | Trademarks and working name (EN/DE) |
+| [SECURITY.md](SECURITY.md) | Reporting vulnerabilities |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
+
+## Radio law
+
+Radio rules differ by country. You are responsible for using this software lawfully. Do not use it to transmit.
+
+## License
+
+| Part | Licence |
+|---|---|
+| Software | [GNU AGPL-3.0](LICENSE) |
+| ESP-Hosted MCU (bundled) | Apache-2.0, see [docs/LEGAL.md](docs/LEGAL.md) |
+
+## Acknowledgments
+
+[Espressif](https://www.espressif.com) (ESP-IDF, ESP-Hosted MCU), [ESPARGOS esp-sdr](https://github.com/ESPARGOS/esp-sdr) (consulted for receiver behaviour; no code used).
+
+---
+
+<p align="center">
+  <i>SimpleGo is an independent open-source project by IT &amp; MORE Systems, Recklinghausen, Germany.</i><br>
+  <i>Aura is a working name pending a trademark check.</i><br>
+  <i>It is not affiliated with or endorsed by any third party. See <a href="docs/DISCLAIMER.md">docs/DISCLAIMER.md</a> for full legal notices.</i>
+</p>
+
+<p align="center"><strong>SimpleGo - Encrypted messaging on dedicated hardware.</strong></p>
