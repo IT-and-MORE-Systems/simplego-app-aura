@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.22)
+set(ENV{IDF_COMPONENT_MANAGER} "0")
+set(SDKCONFIG "${CMAKE_BINARY_DIR}/sdkconfig")
+set(SDKCONFIG_DEFAULTS "${CMAKE_CURRENT_SOURCE_DIR}/../sdkconfig.defaults")
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+idf_build_set_property(MINIMAL_BUILD ON)
+project(aura_once)

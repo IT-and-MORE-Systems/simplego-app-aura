@@ -1,0 +1,6 @@
+config AURA_BENCH_APPROVED
+    bool "Authorized shielded Heltec V1 bench only"
+    default n
+    help
+        Requires prior review of calibration emissions, PHY teardown,
+        board identity and exclusive bank ownership. Never enable for deployment.

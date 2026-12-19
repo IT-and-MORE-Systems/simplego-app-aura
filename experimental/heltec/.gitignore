@@ -1,0 +1,17 @@
+build*/
+sdkconfig
+sdkconfig.old
+managed_components/
+results/
+*.log
+*.dpapi
+*.startup
+*.restored
+*.consumed
+lab13/consumed
+lab13/main/*_pub.h
+lab13/instrumented/
+*.map
+*.hex
+*.json
+*.png

@@ -57,3 +57,7 @@ foreach ($target in 'esp32c6','esp32p4') {
 Check each exit code. The native TLS test requires cryptography and the native test compiler on PATH. It builds the existing SDK library sources out of tree, using two host-only forwarding headers, linker allocation wrappers and function instrumentation. It uses no sockets or devices. The security probe is separate from the production-facing authenticated magnitude endpoint. Its compile-time selector is set by the build script. Do not select either profile as a runtime fallback for the other.
 
 The previous deterministic protocol, endurance and Windows deadline test selectors remain available in tests/run.py. The release manifest covers every distributed file except itself. Git metadata is excluded. It provides an inventory, not a signature.
+
+## Hardware experiments
+
+[Standalone Heltec receiver and Channel 13 diagnostics](experimental/heltec/README.md) are excluded from the Phone application. Physical reception remains unresolved.
