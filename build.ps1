@@ -2,8 +2,11 @@ param([Parameter(Mandatory)][ValidateSet("esp32c6","esp32p4")][string]$Target,
       [Parameter(Mandatory)][ValidateSet("mac","tls")][string]$Profile,
       [string]$OutputRoot=(Join-Path (Split-Path $PSScriptRoot) "session-builds"))
 $ErrorActionPreference='Stop'
-$env:IDF_PATH='D:\SimpleGo\esp-idf\v6.1.1'
-$env:IDF_TOOLS_PATH='D:\SimpleGo\espressif'
+$localCfg = Join-Path $PSScriptRoot 'aura.local.ps1'
+if (Test-Path -LiteralPath $localCfg) { . $localCfg }   # optional, git-ignored: sets IDF_PATH and IDF_TOOLS_PATH
+if (-not $env:IDF_PATH -or -not $env:IDF_TOOLS_PATH) {
+    throw 'Set IDF_PATH (ESP-IDF 6.1.1 checkout) and IDF_TOOLS_PATH (its tools folder), or put them in aura.local.ps1. See docs/INTEGRATION.md.'
+}
 $env:IDF_PYTHON_ENV_PATH="$env:IDF_TOOLS_PATH\python_env\idf6.1_py3.13_env"
 $env:IDF_COMPONENT_MANAGER='0'
 $env:IDF_CCACHE_ENABLE='0'

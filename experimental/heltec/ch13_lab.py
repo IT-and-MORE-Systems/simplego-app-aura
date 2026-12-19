@@ -12,6 +12,7 @@ from esptool.reset import ClassicReset, HardReset
 from esptool.targets.esp32 import ESP32ROM
 from esptool.util import FatalError
 from live_ch13 import View, measure, assess
+from port_setting import PORT, PORT_SET
 
 ROOT = Path(__file__).resolve().parent
 BUILD = ROOT / "build-physical-plan"
@@ -55,8 +56,8 @@ class Fixed(ESP32ROM):
 def loader(*, purpose):
     require(purpose in ("verified-backup", "single-ch13", "recovery"), "Unknown scope")
     require(esp.__version__ == "5.7.0", "Use the reviewed IDF Python")
-    with Fixed("COM16", 115200) as rom:
-        require(rom.serial_port == "COM16", "Wrong port")
+    with Fixed(PORT, 115200) as rom:
+        require(rom.serial_port == PORT and PORT_SET, "Wrong port or no port setting")
         # Retry only ROM synchronization, never the application or its grant.
         for attempt in range(10):
             if attempt % 2 == 0:

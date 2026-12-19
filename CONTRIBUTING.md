@@ -21,7 +21,7 @@ Bug reports, documentation fixes, tests, and focused code changes are welcome.
 | Python | 3.13 |
 | Host build | MinGW-w64 GCC, CMake, Ninja |
 
-See [docs/INTEGRATION.md](docs/INTEGRATION.md) and `build.ps1`. Edit the IDF paths in the scripts for your machine. Do not transmit on any radio band without the authorisation your country requires.
+See [docs/INTEGRATION.md](docs/INTEGRATION.md) and `build.ps1`. Set `IDF_PATH` and `IDF_TOOLS_PATH` for your machine (see the integration guide); nothing machine-specific belongs in Git. Do not transmit on any radio band without the authorisation your country requires.
 
 ## Coding rules
 

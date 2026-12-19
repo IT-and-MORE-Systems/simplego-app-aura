@@ -27,3 +27,4 @@ sdkconfig.local
 *.swp
 .DS_Store
 Thumbs.db
+*.local.ps1

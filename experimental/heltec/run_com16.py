@@ -13,10 +13,10 @@ import statistics
 import struct
 import time
 import zlib
+from port_setting import PORT, PORT_SET
 
 ROOT = Path(__file__).resolve().parent
 BUILD = ROOT/"build-dsp"
-PORT = "COM16"
 PIN = "16eee3de1a584df893b084645f0b27c3773fc5207ae4bab3f7f64afd53ac2e71"
 N = 40
 SIZE = 964
@@ -212,7 +212,7 @@ def verify_rom(rom,image,observed=None):
 
 def enter_rom(rom):
     from esptool.reset import ClassicReset
-    require(rom.serial_port==PORT=="COM16","unexpected serial device")
+    require(rom.serial_port==PORT and PORT_SET,"unexpected serial device")
     ClassicReset(rom._port)()
 
 
@@ -236,7 +236,7 @@ def fixed_rom():
 def run_approved(data,image):
     from esptool.cmds import load_ram
     FixedROM=fixed_rom()
-    require(PORT=="COM16" and sha256(data).hexdigest()==PIN,"unexpected port or image")
+    require(PORT_SET and sha256(data).hexdigest()==PIN,"unexpected port or image")
     token=secrets.token_bytes(8)
     out=ROOT/"results"/("com16-ram-"+token.hex()+".json")
     out.parent.mkdir(exist_ok=True)

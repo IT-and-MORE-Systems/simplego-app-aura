@@ -19,7 +19,7 @@ def verify(session):
     base=root/"results"/("com16-band-"+session)
     record=json.loads(base.with_suffix(".json").read_text())
     check(record["session"]==session and record["passed"] and record["stage"]=="complete"
-          and record["port"]=="COM16" and record["image"]==band.PIN,"session mismatch")
+          and record["port"]==band.PORT and record["image"]==band.PIN,"session mismatch")
     chip=record["chip"]
     check(chip["verified"] and chip["revision"]==100 and chip["crystal_mhz"]==40
           and chip["target"]=="esp32" and chip["magic"]=="0xf01d83","chip mismatch")

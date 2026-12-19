@@ -14,6 +14,7 @@ here=Path(__file__).resolve().parent
 main=here.parent/"main"
 sys.path.insert(0,str(here.parent))
 import run_com16 as run
+from port_setting import PORT, PORT_SET
 
 nonce=b"01234567"
 
@@ -68,7 +69,7 @@ from types import SimpleNamespace
 with patch("esptool.reset.ClassicReset") as reset:
     rejected(lambda:run.enter_rom(SimpleNamespace(serial_port="wrong")))
     reset.assert_not_called()
-    run.enter_rom(SimpleNamespace(serial_port="COM16",_port=port))
+    run.enter_rom(SimpleNamespace(serial_port=PORT,_port=port))
     reset.assert_called_once_with(port)
     reset.return_value.assert_called_once_with()
 raw=data[:run.SIZE]

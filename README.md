@@ -43,7 +43,7 @@ Alpha. The App layer and the receive diagnosis exist and run as a synthetic inte
 
 ## Build
 
-Use ESP-IDF 6.1.1. See [docs/INTEGRATION.md](docs/INTEGRATION.md) for how to add Aura to a project and how to reproduce the isolated builds. The scripts contain the author's Windows tool paths; change them for your machine.
+Use ESP-IDF 6.1.1. See [docs/INTEGRATION.md](docs/INTEGRATION.md) for how to add Aura to a project and how to reproduce the isolated builds. Set `IDF_PATH` and `IDF_TOOLS_PATH` (environment variables or a git-ignored `aura.local.ps1`), and for the Heltec lab tools `SIMPLEGO_AURA_PORT`; see [docs/INTEGRATION.md](docs/INTEGRATION.md).
 
 ## Documentation
 

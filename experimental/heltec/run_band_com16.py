@@ -15,7 +15,7 @@ import threading
 import time
 
 import run_com16 as ram
-from run_com16 import ROOT, require, check_crc
+from run_com16 import ROOT, require, check_crc, PORT, PORT_SET
 from band_reference import CENTERS, Verify, prepare, reference
 
 BUILD=ROOT/"build-band-ram"
@@ -29,7 +29,7 @@ KEYS=("cycle start_us dsp0_us dsp1_us dsp2_us dsp3_us dsp4_us dsp5_us stop_us "
 
 def preflight():
     cfg=json.loads((BUILD/"config/sdkconfig.json").read_text())
-    require(ram.PORT=="COM16" and cfg["ESP_MAIN_TASK_STACK_SIZE"]==8192 and
+    require(ram.PORT_SET and cfg["ESP_MAIN_TASK_STACK_SIZE"]==8192 and
             cfg["FREERTOS_UNICORE"] and cfg["ESP_DEFAULT_CPU_FREQ_MHZ"]==240,"profile mismatch")
     data,image=ram.audit_ram(BUILD,"aura_band_ram",PIN,"spectrum_tile")
     require(b"AURA-DSP2\n" in data and b"AUB2" in data,"wrong protocol")
@@ -197,7 +197,7 @@ def collect(port,token,rows,feed,raw):
 def upload(rom,data,image,record):
     from esptool.cmds import load_ram
     from esptool.reset import ClassicReset, DEFAULT_RESET_DELAY
-    require(ram.PORT==rom.serial_port=="COM16" and sha256(data).hexdigest()==PIN,"port or image")
+    require(ram.PORT==rom.serial_port and ram.PORT_SET and sha256(data).hexdigest()==PIN,"port or image")
     record["stage"]="auto boot"
     # Use esptool's alternate classic bootloader hold after short-reset sync failures.
     # Record only a count of pending bytes, never the contents of a boot banner.
@@ -251,7 +251,7 @@ def require_unused_session():
 
 
 def approved(data,image,exe):
-    require(ram.PORT=="COM16" and sha256(data).hexdigest()==PIN,"port or image")
+    require(ram.PORT_SET and sha256(data).hexdigest()==PIN,"port or image")
     require_unused_session()
     token=secrets.token_bytes(8)
     base=ROOT/"results"/("com16-band-"+token.hex())

@@ -1,7 +1,10 @@
 param([switch]$Benchmark,[switch]$BandBenchmark,[switch]$ReceptionPlan)
 $ErrorActionPreference = 'Stop'
-$env:IDF_PATH='D:\SimpleGo\esp-idf\v6.1.1'
-$env:IDF_TOOLS_PATH='D:\SimpleGo\espressif'
+$localCfg = Join-Path $PSScriptRoot '..\..\aura.local.ps1'
+if (Test-Path -LiteralPath $localCfg) { . $localCfg }   # optional, git-ignored: sets IDF_PATH and IDF_TOOLS_PATH
+if (-not $env:IDF_PATH -or -not $env:IDF_TOOLS_PATH) {
+    throw 'Set IDF_PATH (ESP-IDF 6.1.1 checkout) and IDF_TOOLS_PATH (its tools folder), or put them in aura.local.ps1. See docs/INTEGRATION.md.'
+}
 $env:PYTHONDONTWRITEBYTECODE="1"
 $env:IDF_COMPONENT_MANAGER='0'
 $env:IDF_CCACHE_ENABLE='0'

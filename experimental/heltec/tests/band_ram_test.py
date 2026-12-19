@@ -17,6 +17,7 @@ here=Path(__file__).resolve().parent
 main=here.parent/"main"
 sys.path.insert(0,str(here.parent))
 import run_band_com16 as run
+from port_setting import PORT, PORT_SET
 
 nonce=b"01234567"
 
@@ -92,7 +93,7 @@ print("PASS malformed input, all six tiles, timestamps, challenge, CRC, memory a
 SafeROM=run.ram.fixed_rom()
 class MockROM(SafeROM):
     def __init__(self,port,baud):
-        assert port=="COM16" and baud==115200
+        assert port==PORT and baud==115200
         self._port=Port(data)
         self._port.port=port
         self.sync_stub_detected=False
@@ -120,14 +121,14 @@ class MockROM(SafeROM):
 
 
 with patch("esptool.reset.ClassicReset") as reset, patch.object(run.ram,"fixed_rom",return_value=MockROM):
-    rom=MockROM("COM16",115200)
+    rom=MockROM(PORT,115200)
     rejected(lambda:rom.command(rom.ESP_CMDS["MEM_BEGIN"]))
     rom.ram_allowed=True
     rejected(lambda:rom.command(rom.ESP_CMDS["FLASH_BEGIN"]))
     rom.ram_allowed=False
     rom._port.port="wrong"
     rejected(lambda:run.upload(rom,binary,image,{"chip":{}}))
-    rom._port.port="COM16"
+    rom._port.port=PORT
     rejected(lambda:run.upload(rom,binary[:-1],image,{"chip":{}}))
     reset.assert_not_called()
     rom.rev=300

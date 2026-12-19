@@ -28,13 +28,24 @@ Use `REQUIRES cp_endpoint` on C6 or `REQUIRES application` on P4. Use the public
 
 Start with the [Phone handoff](../PHONE_HANDOFF.md). Use the TLS profile with a qualified source and independent identity evidence. Keep the MAC build isolated for comparison. The new tests use the in-tree modules and no devices.
 
-## Reproducing the isolated builds
+## Your paths and your serial port
 
-Use Windows x64, ESP-IDF 6.1.1 at D:\SimpleGo\esp-idf\v6.1.1, the existing D:\SimpleGo\espressif environment, native MinGW-w64 GCC, CMake and Ninja. [build.ps1](../build.ps1) sets only process-local environment values. Select the corresponding paths for an equivalent installation. Use a short checkout path and external empty output directories. Both images are link harnesses. Never deploy them.
+Two settings are yours; nothing about your machine is stored in Git.
 
 ```powershell
-$env:IDF_PATH='D:\SimpleGo\esp-idf\v6.1.1'
-$py='D:\SimpleGo\espressif\python_env\idf6.1_py3.13_env\Scripts\python.exe'
+# ESP-IDF location: environment variables, or a git-ignored file aura.local.ps1 in the repository root
+$env:IDF_PATH = 'C:\path\to\esp-idf\v6.1.1'
+$env:IDF_TOOLS_PATH = 'C:\path\to\espressif'
+# Serial port of the Heltec lab board (experimental/heltec only): variable, or the first line of experimental/heltec/aura_port.local
+$env:SIMPLEGO_AURA_PORT = 'COM3'
+```
+
+## Reproducing the isolated builds
+
+Use Windows x64, ESP-IDF 6.1.1, its tools folder with the Python environment, native MinGW-w64 GCC, CMake and Ninja. [build.ps1](../build.ps1) sets only process-local environment values. Before you build, tell it where your installation is (see below). Use a short checkout path and external empty output directories. Both images are link harnesses. Never deploy them.
+
+```powershell
+$py="$env:IDF_TOOLS_PATH\python_env\idf6.1_py3.13_env\Scripts\python.exe"
 $baseline=Join-Path (Split-Path $PWD.Path) 'session-builds'
 $probe=Join-Path (Split-Path $PWD.Path) 'clean-session'
 foreach ($target in 'esp32c6','esp32p4') {

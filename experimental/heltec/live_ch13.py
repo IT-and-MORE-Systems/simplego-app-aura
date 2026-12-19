@@ -10,6 +10,7 @@ import tkinter as tk
 import zlib
 
 import serial
+from port_setting import PORT, PORT_SET
 
 
 def decode(data, seq, first):
@@ -135,7 +136,9 @@ def main():
     try:
         port = serial.Serial(None, 115200, timeout=2, write_timeout=0.25)
         port.dtr = port.rts = False
-        port.port = "COM16"
+        if not PORT_SET:
+            raise SystemExit("Set SIMPLEGO_AURA_PORT or aura_port.local first")
+        port.port = PORT
         with port:
             records = measure(view, port)
         result = assess(records)
